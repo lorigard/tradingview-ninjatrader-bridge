@@ -6,6 +6,7 @@
 //
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using NinjaTrader.NinjaScript;
@@ -40,53 +41,55 @@ namespace NinjaTrader.NinjaScript.Strategies
                 }
                 string symName = Instrument != null ? Instrument.MasterInstrument.Name : string.Empty;
                 var cfg = BridgeIniFile.Parse(File.ReadAllLines(ConfigFilePath), symName);
-                if (cfg.ContainsKey("WebhookSecret"))          WebhookSecret = cfg["WebhookSecret"];
-                if (cfg.ContainsKey("LogDirectory") && !string.IsNullOrWhiteSpace(cfg["LogDirectory"])) LogDir = cfg["LogDirectory"];
-                if (cfg.ContainsKey("AtrFallbackPeriod"))      int.TryParse(cfg["AtrFallbackPeriod"],       out _atrFallbackPeriod);
-                if (cfg.ContainsKey("AtrFallbackSlMult"))      double.TryParse(cfg["AtrFallbackSlMult"], NumberStyles.Float, CultureInfo.InvariantCulture,    out _atrFallbackSlMult);
-                if (cfg.ContainsKey("AtrFallbackTpMult"))      double.TryParse(cfg["AtrFallbackTpMult"], NumberStyles.Float, CultureInfo.InvariantCulture,    out _atrFallbackTpMult);
-                if (cfg.ContainsKey("MaxDollarRisk"))          double.TryParse(cfg["MaxDollarRisk"], NumberStyles.Float, CultureInfo.InvariantCulture,         out MaxDollarRisk);
-                if (cfg.ContainsKey("MaxContracts"))           int.TryParse(cfg["MaxContracts"],             out MaxContracts);
-                if (cfg.ContainsKey("MinSlTicks"))             int.TryParse(cfg["MinSlTicks"],               out MinSlTicks);
-                if (cfg.ContainsKey("Tp1RR"))                  double.TryParse(cfg["Tp1RR"], NumberStyles.Float, CultureInfo.InvariantCulture,                 out Tp1RR);
-                if (cfg.ContainsKey("Tp2RR"))                  double.TryParse(cfg["Tp2RR"], NumberStyles.Float, CultureInfo.InvariantCulture,                 out Tp2RR);
-                if (cfg.ContainsKey("Tp3RR"))                  double.TryParse(cfg["Tp3RR"], NumberStyles.Float, CultureInfo.InvariantCulture,                 out Tp3RR);
-                if (cfg.ContainsKey("AccountStartingBalance")) double.TryParse(cfg["AccountStartingBalance"], NumberStyles.Float, CultureInfo.InvariantCulture,out AccountStartingBalance);
-                if (cfg.ContainsKey("MaxDrawdown"))            double.TryParse(cfg["MaxDrawdown"], NumberStyles.Float, CultureInfo.InvariantCulture,           out MaxDrawdown);
-                if (cfg.ContainsKey("DrawdownSafetyBuffer"))   double.TryParse(cfg["DrawdownSafetyBuffer"], NumberStyles.Float, CultureInfo.InvariantCulture,  out DrawdownSafetyBuffer);
-                if (cfg.ContainsKey("EnableProfitLock"))       bool.TryParse(cfg["EnableProfitLock"],        out EnableProfitLock);
-                if (cfg.ContainsKey("ProfitTarget"))           double.TryParse(cfg["ProfitTarget"], NumberStyles.Float, CultureInfo.InvariantCulture,          out ProfitTarget);
-                if (cfg.ContainsKey("DailyLossLimit"))         double.TryParse(cfg["DailyLossLimit"], NumberStyles.Float, CultureInfo.InvariantCulture,        out DailyLossLimit);
-                if (cfg.ContainsKey("SlBufferTicks"))          int.TryParse(cfg["SlBufferTicks"],            out SlBufferTicks);
-                if (cfg.ContainsKey("TpBufferTicks"))          int.TryParse(cfg["TpBufferTicks"],            out TpBufferTicks);
-                if (cfg.ContainsKey("MinQtyForScaleOut"))              int.TryParse(cfg["MinQtyForScaleOut"],                out MinQtyForScaleOut);
-                if (cfg.ContainsKey("ContrarianMode"))                 bool.TryParse(cfg["ContrarianMode"],                 out ContrarianMode);
-                if (cfg.ContainsKey("EnableBreakevenStop"))            bool.TryParse(cfg["EnableBreakevenStop"],            out EnableBreakevenStop);
-                if (cfg.ContainsKey("SingleTpSlToBEAtXPctToTp1"))     double.TryParse(cfg["SingleTpSlToBEAtXPctToTp1"], NumberStyles.Float, CultureInfo.InvariantCulture,    out SingleTpSlToBEAtXPctToTp1);
-                if (cfg.ContainsKey("ScaleOutSlToBEOffsetTicks"))      int.TryParse(cfg["ScaleOutSlToBEOffsetTicks"],        out ScaleOutSlToBEOffsetTicks);
-                if (cfg.ContainsKey("ScaleOutTp3SlAfterTp2HitsPct"))  double.TryParse(cfg["ScaleOutTp3SlAfterTp2HitsPct"], NumberStyles.Float, CultureInfo.InvariantCulture, out ScaleOutTp3SlAfterTp2HitsPct);
-                if (cfg.ContainsKey("EntryFillPolicy"))        EntryFillPolicy = cfg["EntryFillPolicy"];
-                if (cfg.ContainsKey("ScaleOutSplit"))          ScaleOutSplitStr = cfg["ScaleOutSplit"];
-                if (cfg.ContainsKey("AllowSingleLeg"))         bool.TryParse(cfg["AllowSingleLeg"],          out AllowSingleLeg);
-                if (cfg.ContainsKey("IgnoreSessionFilters"))    bool.TryParse(cfg["IgnoreSessionFilters"],     out IgnoreSessionFilters);
-                if (cfg.ContainsKey("AutoBlockEntrySignalsWhenTrendRanging"))  bool.TryParse(cfg["AutoBlockEntrySignalsWhenTrendRanging"],  out AutoBlockEntrySignalsWhenTrendRanging);
-                if (cfg.ContainsKey("EquityAsia"))              bool.TryParse(cfg["EquityAsia"],               out EquityAsia);
-                if (cfg.ContainsKey("EquityLondonNY"))         bool.TryParse(cfg["EquityLondonNY"],          out EquityLondonNY);
-                if (cfg.ContainsKey("EquityNYAfternoon"))      bool.TryParse(cfg["EquityNYAfternoon"],       out EquityNYAfternoon);
-                if (cfg.ContainsKey("EquityAsiaStart"))        TimeSpan.TryParse(cfg["EquityAsiaStart"],        out EquityAsiaStart);
-                if (cfg.ContainsKey("EquityAsiaEnd"))          TimeSpan.TryParse(cfg["EquityAsiaEnd"],          out EquityAsiaEnd);
-                if (cfg.ContainsKey("EquityLondonNYStart"))    TimeSpan.TryParse(cfg["EquityLondonNYStart"],    out EquityLondonNYStart);
-                if (cfg.ContainsKey("EquityLondonNYEnd"))      TimeSpan.TryParse(cfg["EquityLondonNYEnd"],      out EquityLondonNYEnd);
-                if (cfg.ContainsKey("EquityNYAfternoonStart")) TimeSpan.TryParse(cfg["EquityNYAfternoonStart"], out EquityNYAfternoonStart);
-                if (cfg.ContainsKey("EquityNYAfternoonEnd"))   TimeSpan.TryParse(cfg["EquityNYAfternoonEnd"],   out EquityNYAfternoonEnd);
-                if (cfg.ContainsKey("OilLondon"))              bool.TryParse(cfg["OilLondon"],               out OilLondon);
-                if (cfg.ContainsKey("OilNYMorning"))           bool.TryParse(cfg["OilNYMorning"],            out OilNYMorning);
-                if (cfg.ContainsKey("OilNYAfternoon"))         bool.TryParse(cfg["OilNYAfternoon"],          out OilNYAfternoon);
-                if (cfg.ContainsKey("AutoBlockWeakTrend"))     bool.TryParse(cfg["AutoBlockWeakTrend"],      out AutoBlockWeakTrend);
-                if (cfg.ContainsKey("AutoBlockCounterTrend"))  bool.TryParse(cfg["AutoBlockCounterTrend"],   out AutoBlockCounterTrend);
-                if (cfg.ContainsKey("SemiBlockEntrySignalsWhenTrendRanging"))  bool.TryParse(cfg["SemiBlockEntrySignalsWhenTrendRanging"],  out SemiBlockEntrySignalsWhenTrendRanging);
-                if (cfg.ContainsKey("SemiBlockWeakTrend"))     bool.TryParse(cfg["SemiBlockWeakTrend"],      out SemiBlockWeakTrend);
-                if (cfg.ContainsKey("SemiBlockCounterTrend"))  bool.TryParse(cfg["SemiBlockCounterTrend"],   out SemiBlockCounterTrend);
+                ReadString(cfg, "WebhookSecret", ref WebhookSecret);
+                string logDir = null;
+                ReadString(cfg, "LogDirectory", ref logDir);
+                if (!string.IsNullOrWhiteSpace(logDir)) LogDir = logDir;
+                ReadInt(cfg, "AtrFallbackPeriod", ref _atrFallbackPeriod);
+                ReadDouble(cfg, "AtrFallbackSlMult", ref _atrFallbackSlMult);
+                ReadDouble(cfg, "AtrFallbackTpMult", ref _atrFallbackTpMult);
+                ReadDouble(cfg, "MaxDollarRisk", ref MaxDollarRisk);
+                ReadInt(cfg, "MaxContracts", ref MaxContracts);
+                ReadInt(cfg, "MinSlTicks", ref MinSlTicks);
+                ReadDouble(cfg, "Tp1RR", ref Tp1RR);
+                ReadDouble(cfg, "Tp2RR", ref Tp2RR);
+                ReadDouble(cfg, "Tp3RR", ref Tp3RR);
+                ReadDouble(cfg, "AccountStartingBalance", ref AccountStartingBalance);
+                ReadDouble(cfg, "MaxDrawdown", ref MaxDrawdown);
+                ReadDouble(cfg, "DrawdownSafetyBuffer", ref DrawdownSafetyBuffer);
+                ReadBool(cfg, "EnableProfitLock", ref EnableProfitLock);
+                ReadDouble(cfg, "ProfitTarget", ref ProfitTarget);
+                ReadDouble(cfg, "DailyLossLimit", ref DailyLossLimit);
+                ReadInt(cfg, "SlBufferTicks", ref SlBufferTicks);
+                ReadInt(cfg, "TpBufferTicks", ref TpBufferTicks);
+                ReadInt(cfg, "MinQtyForScaleOut", ref MinQtyForScaleOut);
+                ReadBool(cfg, "ContrarianMode", ref ContrarianMode);
+                ReadBool(cfg, "EnableBreakevenStop", ref EnableBreakevenStop);
+                ReadDouble(cfg, "SingleTpSlToBEAtXPctToTp1", ref SingleTpSlToBEAtXPctToTp1);
+                ReadInt(cfg, "ScaleOutSlToBEOffsetTicks", ref ScaleOutSlToBEOffsetTicks);
+                ReadDouble(cfg, "ScaleOutTp3SlAfterTp2HitsPct", ref ScaleOutTp3SlAfterTp2HitsPct);
+                ReadString(cfg, "EntryFillPolicy", ref EntryFillPolicy);
+                ReadString(cfg, "ScaleOutSplit", ref ScaleOutSplitStr);
+                ReadBool(cfg, "AllowSingleLeg", ref AllowSingleLeg);
+                ReadBool(cfg, "IgnoreSessionFilters", ref IgnoreSessionFilters);
+                ReadBool(cfg, "AutoBlockEntrySignalsWhenTrendRanging", ref AutoBlockEntrySignalsWhenTrendRanging);
+                ReadBool(cfg, "EquityAsia", ref EquityAsia);
+                ReadBool(cfg, "EquityLondonNY", ref EquityLondonNY);
+                ReadBool(cfg, "EquityNYAfternoon", ref EquityNYAfternoon);
+                ReadTime(cfg, "EquityAsiaStart", ref EquityAsiaStart);
+                ReadTime(cfg, "EquityAsiaEnd", ref EquityAsiaEnd);
+                ReadTime(cfg, "EquityLondonNYStart", ref EquityLondonNYStart);
+                ReadTime(cfg, "EquityLondonNYEnd", ref EquityLondonNYEnd);
+                ReadTime(cfg, "EquityNYAfternoonStart", ref EquityNYAfternoonStart);
+                ReadTime(cfg, "EquityNYAfternoonEnd", ref EquityNYAfternoonEnd);
+                ReadBool(cfg, "OilLondon", ref OilLondon);
+                ReadBool(cfg, "OilNYMorning", ref OilNYMorning);
+                ReadBool(cfg, "OilNYAfternoon", ref OilNYAfternoon);
+                ReadBool(cfg, "AutoBlockWeakTrend", ref AutoBlockWeakTrend);
+                ReadBool(cfg, "AutoBlockCounterTrend", ref AutoBlockCounterTrend);
+                ReadBool(cfg, "SemiBlockEntrySignalsWhenTrendRanging", ref SemiBlockEntrySignalsWhenTrendRanging);
+                ReadBool(cfg, "SemiBlockWeakTrend", ref SemiBlockWeakTrend);
+                ReadBool(cfg, "SemiBlockCounterTrend", ref SemiBlockCounterTrend);
 
                 Print(string.Format("[WebhookBridge] Config loaded from {0}", ConfigFilePath));
                 Print(string.Format("[WebhookBridge]   MaxDollarRisk={0}  MaxDrawdown={1}  DailyLossLimit={2}  ProfitTarget={3}",
@@ -95,13 +98,48 @@ namespace NinjaTrader.NinjaScript.Strategies
                     EnableBreakevenStop, SingleTpSlToBEAtXPctToTp1, ScaleOutTp3SlAfterTp2HitsPct));
                 Print(string.Format("[WebhookBridge]   ScaleOutSplit={0}  EntryFillPolicy={1}",
                     ScaleOutSplitStr, EntryFillPolicy));
-                Print(string.Format("[WebhookBridge]   TP R:R={0}/{1}/{2}  MaxContracts={3}  MinSlTicks={4}  SlBufferTicks={5}  TpBufferTicks={6}  (instrument={7})",
+                Print(string.Format("[WebhookBridge]   TP R:R={0}/{1}/{2}  MaxContracts={3}  MinSlTicks={4}  " +
+                                    "SlBufferTicks={5}  TpBufferTicks={6}  (instrument={7})",
                     Tp1RR, Tp2RR, Tp3RR, MaxContracts, MinSlTicks, SlBufferTicks, TpBufferTicks, symName));
             }
             catch (Exception ex)
             {
                 Print("[WebhookBridge] LoadSharedConfig error: " + ex.Message);
             }
+        }
+
+        // ── Typed readers ────────────────────────────────────────────────────────
+        // Each one leaves the field unchanged when the key is absent. A present value that does
+        // not parse sets the field to zero, false or 00:00 (TryParse semantics).
+
+        private static void ReadString(Dictionary<string, string> cfg, string key, ref string field)
+        {
+            string v;
+            if (cfg.TryGetValue(key, out v)) field = v;
+        }
+
+        private static void ReadInt(Dictionary<string, string> cfg, string key, ref int field)
+        {
+            string v;
+            if (cfg.TryGetValue(key, out v)) int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out field);
+        }
+
+        private static void ReadDouble(Dictionary<string, string> cfg, string key, ref double field)
+        {
+            string v;
+            if (cfg.TryGetValue(key, out v)) double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out field);
+        }
+
+        private static void ReadBool(Dictionary<string, string> cfg, string key, ref bool field)
+        {
+            string v;
+            if (cfg.TryGetValue(key, out v)) bool.TryParse(v, out field);
+        }
+
+        private static void ReadTime(Dictionary<string, string> cfg, string key, ref TimeSpan field)
+        {
+            string v;
+            if (cfg.TryGetValue(key, out v)) TimeSpan.TryParse(v, CultureInfo.InvariantCulture, out field);
         }
     }
 }
