@@ -6,7 +6,7 @@
     NinjaScript is normally compiled inside NinjaTrader 8, which cannot run on a build
     server. This project gives the next best thing: a full semantic compile that catches
     typos, missing members and broken references before the code is ever copied into the
-    platform. It produces no usable binary and proves nothing about runtime behaviour.
+    platform. It produces no usable binary and proves nothing about runtime behavior.
 
     LangVersion is pinned to 7.3 so that language features newer than the ones the
     platform's compiler is known to accept cannot slip in unnoticed.

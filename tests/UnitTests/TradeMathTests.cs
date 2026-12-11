@@ -15,7 +15,7 @@ namespace WebhookBridge.Tests
         // ── Quantity ─────────────────────────────────────────────────────────
 
         [Theory]
-        [InlineData(3, 10, 3)]     // explicit quantity is honoured
+        [InlineData(3, 10, 3)]     // explicit quantity is honored
         [InlineData(25, 10, 10)]   // ...but never above the contract cap
         public void Explicit_payload_quantity_is_capped_not_resized(int payloadQty, int maxContracts, int expected)
         {

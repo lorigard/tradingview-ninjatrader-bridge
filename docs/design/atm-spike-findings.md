@@ -26,7 +26,7 @@ Proof (shot that confirmed it):
 - `REQ-SL: 26809.25` (entry − 15 ticks), `REQ-TP: 26820.50` (entry + 30 ticks)
 - Log: `OVERRIDDEN | Target-Set: 26820.50 (OK=True) | Stop-Set: 26809.25 (OK=True)`
 - Orders tab: Stop1 **Filled at 26809.25** (override price), Target1
-  **Cancelled at 26820.50** (override price, cancelled by OCO when stop hit)
+  **Cancelled at 26820.50** (override price, canceled by OCO when stop hit)
 - Template defaults (SL=40t, TP=80t) were fully bypassed.
 
 ---
@@ -251,7 +251,7 @@ Arm: buy, arm~26825.5, sharedSL=26819.50 (24t), legs requested
 3. **OCO isolation** — 3 independent Stop1 / Target1 pairs in Orders
    tab, each with its own OCO id; no cross-talk.
 4. **All-stops-fire on SL** — when price hit sharedSL, all 3 Stop1s
-   filled simultaneously, all 3 Target1s cancelled via their own OCOs,
+   filled simultaneously, all 3 Target1s canceled via their own OCOs,
    position flat cleanly with zero orphans.
 5. **Fill-drift** — leg #1 fill at 26825.75, legs #2 and #3 at 26825.50
    (−1 tick vs leg #1). Sub-tick drift across 3 parallel market entries

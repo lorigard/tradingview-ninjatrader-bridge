@@ -13,7 +13,7 @@
 //     -> WebhookBridge.HandleSignal (authentication and risk gates)
 //     -> PlaceAutoOrder -> OnExecutionUpdate / OnOrderUpdate (bracket state machine)
 //
-// How the class is organised (one partial-class file per responsibility)
+// How the class is organized (one partial-class file per responsibility)
 //   WebhookBridge.cs              properties, settings, trade state types, lifecycle (this file)
 //   WebhookBridge.Config.cs       shared INI configuration
 //   WebhookBridge.Guards.cs       risk guard, trend filter, session filter
@@ -27,7 +27,7 @@
 //   Order submission, account access and chart drawing are instance members of NinjaTrader's
 //   Strategy base class and must be called from the strategy. Splitting by file keeps each
 //   concern readable without threading a strategy reference through every helper. Logic with
-//   no platform dependency (sizing, leg split, price maths, payload parsing, INI parsing) does
+//   no platform dependency (sizing, leg split, price math, payload parsing, INI parsing) does
 //   live in separate classes under AddOns/, where it is unit-tested outside NinjaTrader.
 //
 // Threading

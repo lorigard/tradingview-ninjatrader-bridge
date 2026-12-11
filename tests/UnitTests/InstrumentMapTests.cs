@@ -3,7 +3,7 @@ using Xunit;
 
 namespace WebhookBridge.Tests
 {
-    /// <summary>Instrument table lookups, including the behaviour for symbols it does not know.</summary>
+    /// <summary>Instrument table lookups, including the behavior for symbols it does not know.</summary>
     public class InstrumentMapTests
     {
         [Theory]

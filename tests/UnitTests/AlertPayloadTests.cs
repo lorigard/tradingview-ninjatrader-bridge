@@ -55,7 +55,7 @@ namespace WebhookBridge.Tests
         [InlineData("MNQ1!", "MNQ")]
         [InlineData("MYM2!", "MYM")]
         [InlineData("M2K1!", "M2K")]   // only trailing digits are stripped, not the 2 inside the root
-        public void Symbols_are_normalised_to_the_instrument_root(string sent, string expected)
+        public void Symbols_are_normalized_to_the_instrument_root(string sent, string expected)
         {
             Assert.Equal(expected, BridgeAlertPayload.Parse("{\"symbol\":\"" + sent + "\"}").Symbol);
         }
@@ -65,7 +65,7 @@ namespace WebhookBridge.Tests
         [InlineData("SHORT", "SELL")]
         [InlineData("buy", "BUY")]
         [InlineData("long", "BUY")]
-        public void Side_is_normalised(string sent, string expected)
+        public void Side_is_normalized(string sent, string expected)
         {
             Assert.Equal(expected, BridgeAlertPayload.Parse("{\"side\":\"" + sent + "\"}").Side);
         }

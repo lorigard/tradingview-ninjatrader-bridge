@@ -10,7 +10,7 @@
 #       and no secret, so a command only takes effect on instances whose Signal Source equals
 #       -CommandSource and that have no WebhookSecret configured.
 #   /stop                    shuts the dispatcher down.
-#   Control paths are honoured only for requests made on this machine. Anything relayed by
+#   Control paths are honored only for requests made on this machine. Anything relayed by
 #   the public tunnel carries X-Forwarded-* headers and is refused with 403, so learning the
 #   public URL is not enough to stop or re-arm the bridge.
 #
@@ -125,7 +125,7 @@ try {
                 continue
             }
 
-            # Drop payloads with no recognised source tag (for example plain-text alerts).
+            # Drop payloads with no recognized source tag (for example plain-text alerts).
             # Native payloads carry the tag in "source"; third-party payloads that cannot be edited carry it in "custom1".
             $sourceMatch = [regex]::Match($body, '"source"\s*:\s*"([^"]+)"')
             if (-not $sourceMatch.Success) {

@@ -18,7 +18,7 @@ namespace NinjaTrader.NinjaScript.Strategies
     {
         /// <summary>
         /// Called by <see cref="BridgeRouter"/> once this instance is subscribed. Logs the start-up
-        /// banner and account figures, initialises the risk guard and purges old log files.
+        /// banner and account figures, initializes the risk guard and purges old log files.
         /// </summary>
         internal void OnRegistered()
         {
@@ -201,7 +201,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                 }
 
                 // An entry payload may carry its point-of-interest level as well; draw it so the
-                // level shows even when no separate "poi" alert arrived. The colour follows the
+                // level shows even when no separate "poi" alert arrived. The color follows the
                 // payload's original side, before any contrarian flip.
                 if (payload.Poi > 0)
                 {
@@ -376,7 +376,7 @@ namespace NinjaTrader.NinjaScript.Strategies
             }
             else
             {
-                Log(string.Format("[WebhookBridge] User cancelled: {0} {1}", signal.Side, signal.NtInstrument));
+                Log(string.Format("[WebhookBridge] User canceled: {0} {1}", signal.Side, signal.NtInstrument));
                 BridgeRouter.ReleaseEntry(InstrumentRoot, ExpectedAccount);
             }
         }

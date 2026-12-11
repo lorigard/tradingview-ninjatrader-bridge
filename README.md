@@ -11,7 +11,7 @@ in-flight trade after a platform restart.
 > private repository. It is deliberately not a turnkey package: the configuration file, launch
 > scripts, setup guide and the indicator that generates the signals are not included, and nobody
 > should trade real money with code they have not built and tested themselves.
-> © 2026 Lori Gardner. All rights reserved. No licence is granted to use, copy or redistribute it.
+> © 2026 Lori Gardner. All rights reserved. No license is granted to use, copy or redistribute it.
 
 ## The problem
 
@@ -60,15 +60,16 @@ OnExecutionUpdate / OnOrderUpdate one OCO stop+target pair per leg, submitted af
 | [WebhookBridge.Guards.cs](src/NinjaTrader/Strategies/WebhookBridge.Guards.cs) | Drawdown, daily-loss and profit-lock checks |
 | [BridgeRouter.cs](src/NinjaTrader/AddOns/BridgeRouter.cs) | One listener for many strategy instances, with a cross-instance entry gate |
 | [BridgeTradeMath.cs](src/NinjaTrader/AddOns/BridgeTradeMath.cs) | Sizing and price arithmetic as pure, unit-tested functions |
-| [tests/UnitTests](tests/UnitTests) | 80 tests over the maths, config parser, payload parser and instrument table |
+| [tests/UnitTests](tests/UnitTests) | 80 tests over the math, config parser, payload parser and instrument table |
 | [tests/CompileCheck](tests/CompileCheck) | Type-checking NinjaScript outside NinjaTrader, against API stubs |
+| [docs/design/architecture.md](docs/design/architecture.md) | Components, signal path, order state machine, threading, recovery, failure handling, security |
 | [docs/design](docs/design/README.md) | How the order-execution design changed, and why |
 
 ## Design decisions
 
 **One OCO pair per leg, and a new OCO id every time a pair is resubmitted.**
 The first scale-out design put all three targets and the stop in one OCO group. In live trading
-the first target fill cancelled every other exit, and the broker then rejected the replacement
+the first target fill canceled every other exit, and the broker then rejected the replacement
 stop because an OCO id cannot be re-used. Part of a position was left without a stop. The current
 design gives each leg its own pair and its own id, so a fill on one leg cannot touch another.
 
@@ -112,11 +113,11 @@ platform API.
 
 ```
 src/NinjaTrader/Strategies/   the strategy, one partial-class file per responsibility
-src/NinjaTrader/AddOns/       router, payload, dialog, instrument table, pure maths, INI parser, signal-source list
+src/NinjaTrader/AddOns/       router, payload, dialog, instrument table, pure math, INI parser, signal-source list
 scripts/dispatcher.ps1        the external source filter in front of the router
 tests/UnitTests/              xunit tests for the platform-independent code
 tests/CompileCheck/           compiles src/ against stubs of the NinjaTrader API
-docs/design/                  design history and platform findings
+docs/design/                  architecture, design history and platform findings
 ```
 
 ## Running the tests
@@ -132,9 +133,9 @@ dotnet build tests/CompileCheck        # Windows only: the confirmation dialog u
 ## Known limitations
 
 - **Platform code is verified by hand.** Order placement, callbacks and recovery were exercised
-  with a test-signal script (not included) against a simulation account before the reorganisation
+  with a test-signal script (not included) against a simulation account before the reorganization
   described below, not by automated tests.
-- **Shared state is not fully synchronised.** Webhooks arrive on thread-pool threads while order
+- **Shared state is not fully synchronized.** Webhooks arrive on thread-pool threads while order
   callbacks arrive on platform threads; trade state is guarded by ordering and by the entry gate,
   not by a single lock.
 - **JSON is read with regular expressions.** That is sound for the fixed, flat payload the bridge
@@ -149,8 +150,8 @@ work, and tested it against a simulation account and then live as it grew; Claud
 of the code under my direction. The design history in `docs/design` is the real record of how it
 got here, including the approaches that were tried and abandoned.
 
-The code was then reorganised for publication: unreachable order paths removed, one large file
+The code was then reorganized for publication: unreachable order paths removed, one large file
 split by responsibility, the arithmetic extracted and unit-tested, and comments added. That
-reorganisation was verified by the unit tests and the compile check in this repository, and by a
+reorganization was verified by the unit tests and the compile check in this repository, and by a
 line-by-line comparison showing the order logic is unchanged. It has not been re-run inside
-NinjaTrader, so the live-tested version is the one before the reorganisation.
+NinjaTrader, so the live-tested version is the one before the reorganization.

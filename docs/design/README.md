@@ -2,6 +2,7 @@
 
 The bridge's order path was rewritten twice, with one further approach explored and set aside.
 This page records what each design was, what broke it, and what the current design took from it.
+For how the current system works in detail, see [architecture.md](architecture.md).
 
 ## 1. Single bracket
 
@@ -19,7 +20,7 @@ breakeven stop into the same group when the first target filled.
 This failed in live trading, for two reasons that no amount of tightening could fix:
 
 1. **A plain OCO group is cancel-all-on-any-fill.** When target 1 filled, targets 2 and 3 were
-   cancelled along with the stop.
+   canceled along with the stop.
 2. **An OCO id cannot be re-used.** The replacement breakeven stop was submitted under the same
    group id and the broker rejected it. Contracts were left open without a stop and had to be
    flattened by hand.

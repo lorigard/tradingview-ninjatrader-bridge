@@ -70,7 +70,7 @@ namespace NinjaTrader.NinjaScript.AddOns
         /// <remarks>
         /// Native format:      {"type":"entry","symbol":"MNQ","side":"BUY","sl":...,"source":"Example_v1",...}
         /// Alternative format: {"ticker":"MES1!","action":"buy","stop_loss":...,"custom1":"Other_v1",...}
-        /// Numbers may be quoted: {"entry":"46769"}. Symbols are normalised: "MYM1!" becomes "MYM".
+        /// Numbers may be quoted: {"entry":"46769"}. Symbols are normalized: "MYM1!" becomes "MYM".
         /// </remarks>
         public static BridgeAlertPayload Parse(string json)
         {

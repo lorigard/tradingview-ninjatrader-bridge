@@ -60,7 +60,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                     {
                         string reason = orderState == OrderState.Rejected
                             ? "rejected"
-                            : "cancelled with no fill";
+                            : "canceled with no fill";
                         Log(string.Format("[WebhookBridge/AutoOCO] Entry order {0} — clearing shot.", reason));
                         _autoShot = null;
                         SaveState();
@@ -96,13 +96,13 @@ namespace NinjaTrader.NinjaScript.Strategies
                         }
                         else if (orderState == OrderState.Cancelled && leg.State == AutoLegState.MovePending)
                         {
-                            // Old order cancelled during a replace cycle — clear stale ref
+                            // Old order canceled during a replace cycle — clear stale ref
                             if (isLegTp && ReferenceEquals(leg.TpOrder,  order)) leg.TpOrder  = null;
                             if (isLegSl && ReferenceEquals(leg.StopOrder, order)) leg.StopOrder = null;
                         }
                         else if (orderState == OrderState.Cancelled)
                         {
-                            Log(string.Format("[WebhookBridge/AutoOCO][WARN] Leg {0} {1} cancelled unexpectedly (state={2}).",
+                            Log(string.Format("[WebhookBridge/AutoOCO][WARN] Leg {0} {1} canceled unexpectedly (state={2}).",
                                 leg.Index, isLegTp ? "TP" : "SL", leg.State));
                         }
                         else if (orderState == OrderState.Rejected)
@@ -130,7 +130,7 @@ namespace NinjaTrader.NinjaScript.Strategies
         /// </summary>
         /// <remarks>
         /// Every leg gets its own OCO pair with its own id. An earlier design shared one OCO id
-        /// across all targets; the first target fill then cancelled every other exit, and the
+        /// across all targets; the first target fill then canceled every other exit, and the
         /// broker rejected re-use of the id when the stop was resubmitted. See docs/design.
         /// Any exception here blocks further entries: state is no longer trustworthy.
         /// </remarks>
@@ -292,7 +292,7 @@ namespace NinjaTrader.NinjaScript.Strategies
             if (position.Instrument != Instrument) return;
             if (marketPosition != MarketPosition.Flat) return;
 
-            Log("[WebhookBridge/AutoOCO] Position flat via OnPositionUpdate — cancelling remaining legs.");
+            Log("[WebhookBridge/AutoOCO] Position flat via OnPositionUpdate — canceling remaining legs.");
             CancelAllLegOrders();
             ResetAutoShot();
         }

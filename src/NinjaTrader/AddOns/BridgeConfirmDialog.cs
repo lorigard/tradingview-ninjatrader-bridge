@@ -43,7 +43,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                 Background      = new SolidColorBrush(Color.FromRgb(30, 30, 30))
             };
 
-            // Banner colour: green for BUY, red for SELL
+            // Banner color: green for BUY, red for SELL
             bool isBuy = s.Side == "BUY";
             var bannerBrush = isBuy
                 ? new SolidColorBrush(Color.FromRgb(0, 140, 0))
@@ -72,7 +72,7 @@ namespace NinjaTrader.NinjaScript.AddOns
 
             var stack = new StackPanel { Margin = new Thickness(0) };
 
-            // Coloured banner
+            // Colored banner
             var banner = new TextBlock
             {
                 Text       = string.Format("  [{0}]  {1}  {2}", src, s.Side, s.NtInstrument),

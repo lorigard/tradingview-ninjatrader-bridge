@@ -2,7 +2,7 @@
 
   <!--
     Unit tests for the parts of the bridge that have no NinjaTrader dependency:
-    trade maths, config parsing, webhook payload parsing and the instrument table.
+    trade math, config parsing, webhook payload parsing and the instrument table.
 
     The source files are linked in directly (not referenced through an assembly) because
     in production they are compiled by NinjaTrader itself, alongside the strategy.

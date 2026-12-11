@@ -217,7 +217,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                     (o.OrderState == OrderState.Working || o.OrderState == OrderState.Accepted)).ToList();
                 foreach (var o in liveTps)
                 {
-                    Log(string.Format("[WebhookBridge/AutoOCO] Cancelling orphaned TP L{0} before reset.", leg.Index));
+                    Log(string.Format("[WebhookBridge/AutoOCO] Canceling orphaned TP L{0} before reset.", leg.Index));
                     CancelOrder(o);
                 }
 
@@ -227,7 +227,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                     (o.OrderState == OrderState.Working || o.OrderState == OrderState.Accepted)).ToList();
                 foreach (var o in liveStops)
                 {
-                    Log(string.Format("[WebhookBridge/AutoOCO] Cancelling orphaned stop L{0} before reset.", leg.Index));
+                    Log(string.Format("[WebhookBridge/AutoOCO] Canceling orphaned stop L{0} before reset.", leg.Index));
                     CancelOrder(o);
                 }
             }
@@ -235,7 +235,7 @@ namespace NinjaTrader.NinjaScript.Strategies
 
         /// <summary>
         /// After target 1 fills, moves the stop on the remaining legs to entry plus an offset.
-        /// A stop cannot be amended across an OCO group here, so each leg's pair is cancelled and
+        /// A stop cannot be amended across an OCO group here, so each leg's pair is canceled and
         /// resubmitted under a fresh OCO id (ids cannot be re-used). The leg sits in MovePending
         /// until the new stop is accepted.
         /// </summary>
@@ -315,7 +315,7 @@ namespace NinjaTrader.NinjaScript.Strategies
             // remaining orders and do not submit a new stop that would outlive the position.
             if (leg2.TargetFilledQty >= leg2.Qty)
             {
-                Log("[WebhookBridge/AutoOCO][T2] L2 already fully filled — cancelling orders, no trail resubmit.");
+                Log("[WebhookBridge/AutoOCO][T2] L2 already fully filled — canceling orders, no trail resubmit.");
                 var cancelTp2 = leg2.TpOrder;
                 var cancelSl2 = leg2.StopOrder;
                 leg2.TpOrder   = null;
