@@ -52,6 +52,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                 {
                     _autoShot.EntryOrder = order;   // always capture latest ref
 
+                    // OrderState.Cancelled is NinjaTrader's API name, spelled the British way.
                     bool clearDeadEntry =
                         orderState == OrderState.Rejected ||
                         (orderState == OrderState.Cancelled && _autoShot.EntryFilledQty == 0);

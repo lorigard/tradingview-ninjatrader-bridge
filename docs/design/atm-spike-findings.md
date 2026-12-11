@@ -26,7 +26,7 @@ Proof (shot that confirmed it):
 - `REQ-SL: 26809.25` (entry − 15 ticks), `REQ-TP: 26820.50` (entry + 30 ticks)
 - Log: `OVERRIDDEN | Target-Set: 26820.50 (OK=True) | Stop-Set: 26809.25 (OK=True)`
 - Orders tab: Stop1 **Filled at 26809.25** (override price), Target1
-  **Cancelled at 26820.50** (override price, canceled by OCO when stop hit)
+  **Canceled at 26820.50** (override price, canceled by OCO when stop hit)
 - Template defaults (SL=40t, TP=80t) were fully bypassed.
 
 ---

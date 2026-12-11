@@ -15,7 +15,7 @@ namespace NinjaTrader.NinjaScript.AddOns
 {
     /// <summary>Which button closed the confirmation dialog. SingleTp and ScaleOut currently lead to
     /// the same order; see WebhookBridge.ShowConfirmDialog.</summary>
-    public enum ConfirmDialogResult { Cancelled, SingleTp, ScaleOut }
+    public enum ConfirmDialogResult { Canceled, SingleTp, ScaleOut }
 
     /// <summary>Modal confirmation dialog for Semi mode. Must be shown from the UI thread.</summary>
     public static class BridgeConfirmDialog
@@ -24,10 +24,10 @@ namespace NinjaTrader.NinjaScript.AddOns
         /// <param name="s">The resolved trade to display.</param>
         /// <param name="warningReason">When not null, the risk guard's objection: it is displayed
         /// and the submit buttons are disabled.</param>
-        /// <returns>The button the operator chose; Cancelled if the window was closed.</returns>
+        /// <returns>The button the operator chose; Canceled if the window was closed.</returns>
         public static ConfirmDialogResult Show(BridgeTradeSignal s, string warningReason = null)
         {
-            ConfirmDialogResult result = ConfirmDialogResult.Cancelled;
+            ConfirmDialogResult result = ConfirmDialogResult.Canceled;
             bool isBlocked = warningReason != null;
 
             string src = s.Source ?? "";
@@ -135,7 +135,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                 Background = new SolidColorBrush(Color.FromRgb(60, 60, 60)),
                 Foreground = Brushes.LightGray
             };
-            btnCancel.Click += (sender, e) => { result = ConfirmDialogResult.Cancelled; win.Close(); };
+            btnCancel.Click += (sender, e) => { result = ConfirmDialogResult.Canceled; win.Close(); };
 
             btnRow.Children.Add(btn1Tp);
             btnRow.Children.Add(btnScale);
