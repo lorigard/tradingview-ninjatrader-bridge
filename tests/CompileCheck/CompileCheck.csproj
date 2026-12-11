@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Compiles the bridge sources against hand-written stubs of the NinjaTrader API.
+
+    NinjaScript is normally compiled inside NinjaTrader 8, which cannot run on a build
+    server. This project gives the next best thing: a full semantic compile that catches
+    typos, missing members and broken references before the code is ever copied into the
+    platform. It produces no usable binary and proves nothing about runtime behaviour.
+
+    LangVersion is pinned to 7.3 so that language features newer than the ones the
+    platform's compiler is known to accept cannot slip in unnoticed.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA1416;CS8632</NoWarn>
+    <RootNamespace>WebhookBridge.CompileCheck</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="NinjaTraderStubs.cs" />
+    <Compile Include="..\..\src\NinjaTrader\**\*.cs" LinkBase="src" />
+  </ItemGroup>
+
+</Project>
