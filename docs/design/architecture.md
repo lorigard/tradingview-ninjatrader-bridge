@@ -6,26 +6,51 @@ order-execution design got here, and what was tried first, see [README.md](READM
 
 ## Components
 
-```mermaid
-flowchart LR
-    TV[TradingView alert] -->|HTTPS POST| T[Public tunnel]
-    T -->|localhost:8764| D[dispatcher.ps1]
-    D -->|localhost:8765| R[BridgeRouter]
-    subgraph NT["NinjaTrader 8 process"]
-        R --> W1[WebhookBridge<br/>MNQ / account A]
-        R --> W2[WebhookBridge<br/>MNQ / account B]
-        R --> W3[WebhookBridge<br/>MES / account A]
-    end
-    W1 & W2 & W3 -->|orders| B[(Broker)]
+```
+TradingView alert
+   │  HTTPS POST
+   ▼
+Public tunnel
+   │  localhost:8764
+   ▼
+dispatcher.ps1
+   │  localhost:8765
+   ▼
+┌─ NinjaTrader 8 process ──────┐
+│ BridgeRouter                 │
+│   ├─► WebhookBridge          │
+│   │   MNQ / account A        │
+│   ├─► WebhookBridge          │
+│   │   MNQ / account B        │
+│   └─► WebhookBridge          │
+│       MES / account A        │
+└──────────────┬───────────────┘
+               │  orders
+               ▼
+            Broker
 ```
 
-| Component | Responsibility | Deliberately does not |
-|---|---|---|
-| `scripts/dispatcher.ps1` | The only process the tunnel reaches. Drops payloads whose source tag is not on an allow-list read from a JSON file, answers the sender at once, forwards the rest to the router. Turns `/arm`, `/disarm` and `/mode/*` into command payloads. | Parse trades, hold state, or accept control commands from outside the machine |
-| `BridgeRouter` | One `HttpListener` on localhost, shared by every strategy instance in the process. Fans each payload out to the instances registered for its instrument; broadcasts commands to all. Owns the cross-instance entry gate. | Authenticate, size or trade |
-| `WebhookBridge` | One NinjaScript strategy instance per chart (instrument) and account. Authenticates the payload, runs the gates, places and manages the trade, persists it. Split into partial-class files by responsibility. | Talk to the network directly |
-| `BridgeAlertPayload`, `BridgeTradeMath`, `BridgeIniFile`, `BridgeInstrumentMap` | Pure logic: payload parsing, sizing and price arithmetic, config parsing, contract specs. No platform types, so they are unit-tested outside NinjaTrader. | Touch orders, files or the UI |
-| `BridgeConfirmDialog`, `BridgeSignalSourceConverter` | UI: the Semi-mode confirmation window and the Signal Source dropdown. | Decide anything |
+- **`scripts/dispatcher.ps1`**: the only process the tunnel reaches. Drops payloads whose
+  source tag is not on an allow-list read from a JSON file, answers the sender at once, and
+  forwards the rest to the router. Turns `/arm`, `/disarm` and `/mode/*` into command
+  payloads.
+  *Deliberately does not* parse trades, hold state, or accept control commands from outside
+  the machine.
+- **`BridgeRouter`**: one `HttpListener` on localhost, shared by every strategy instance in
+  the process. Fans each payload out to the instances registered for its instrument and
+  broadcasts commands to all. Owns the cross-instance entry gate.
+  *Deliberately does not* authenticate, size or trade.
+- **`WebhookBridge`**: one NinjaScript strategy instance per chart (instrument) and account.
+  Authenticates the payload, runs the gates, places and manages the trade, and persists it.
+  Split into partial-class files by responsibility.
+  *Deliberately does not* talk to the network directly.
+- **`BridgeAlertPayload`, `BridgeTradeMath`, `BridgeIniFile`, `BridgeInstrumentMap`**: pure
+  logic for payload parsing, sizing and price arithmetic, config parsing and contract specs.
+  No platform types, so they are unit-tested outside NinjaTrader.
+  *Deliberately do not* touch orders, files or the UI.
+- **`BridgeConfirmDialog`, `BridgeSignalSourceConverter`**: UI, the Semi-mode confirmation
+  window and the Signal Source dropdown.
+  *Deliberately do not* decide anything.
 
 Why two hops before NinjaTrader: the dispatcher keeps unknown traffic out of the trading
 process entirely, and the router means one port serves any number of instances. An earlier
@@ -37,13 +62,30 @@ A flat JSON object. Two field vocabularies are accepted, because some signal sou
 edited to match the bridge:
 
 ```json
-{"type":"entry","symbol":"MNQ","side":"BUY","entry":21450.75,"sl":21440.75,"tp":21470.75,
- "qty":0,"trend":"Strong Bullish","source":"Example_v1","secret":"..."}
+{
+  "type": "entry",
+  "symbol": "MNQ",
+  "side": "BUY",
+  "entry": 21450.75,
+  "sl": 21440.75,
+  "tp": 21470.75,
+  "qty": 0,
+  "trend": "Strong Bullish",
+  "source": "Example_v1",
+  "secret": "..."
+}
 ```
 
 ```json
-{"ticker":"MNQ1!","action":"buy","price":"21450.75","stop_loss":"21440.75",
- "take_profit":"21470.75","custom1":"Other_v1","custom2":"..."}
+{
+  "ticker": "MNQ1!",
+  "action": "buy",
+  "price": "21450.75",
+  "stop_loss": "21440.75",
+  "take_profit": "21470.75",
+  "custom1": "Other_v1",
+  "custom2": "..."
+}
 ```
 
 `type` is `entry` (the default), `poi` / `poi_expired` (draw or remove a price level on the
@@ -52,31 +94,41 @@ meaning "not supplied". `qty` of 0 lets the bridge size the trade from dollar ri
 
 ## Path of an entry signal
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant TV as TradingView
-    participant D as dispatcher.ps1
-    participant R as BridgeRouter
-    participant W as WebhookBridge
-    participant UI as Chart thread
-    participant BR as Broker
-
-    TV->>D: POST payload
-    D->>D: source tag on allow-list?
-    D-->>TV: 200 OK (always, before forwarding)
-    D->>R: POST payload
-    R->>W: HandleSignal (thread pool)
-    R-->>D: 200 OK
-    W->>W: source matches, secret matches
-    W->>R: TryClaimEntry(instrument, account)
-    W->>W: build trade, gates (armed, risk, session, trend, min stop, no active trade)
-    W->>UI: PlaceAutoOrder (or confirmation dialog in Semi mode)
-    UI->>UI: split into legs, save state
-    UI->>BR: market entry
-    BR-->>W: OnExecutionUpdate (fills accumulate)
-    W->>BR: per leg: limit target + stop-market, own OCO id
-    BR-->>W: OnOrderUpdate (legs go Working)
+```
+TradingView
+   │  POST payload
+   ▼
+dispatcher.ps1
+   │  source tag on allow-list?
+   │  answers 200 OK at once,
+   │  before forwarding
+   ▼
+BridgeRouter
+   │  answers 200 OK; hands the
+   │  payload to each matching
+   │  instance on the thread pool
+   ▼
+WebhookBridge.HandleSignal
+   │  source and secret match?
+   │  TryClaimEntry
+   │  build trade, run the gates
+   ▼
+Chart thread: PlaceAutoOrder
+   │  (Semi mode: confirmation
+   │  dialog first)
+   │  split into legs, save state
+   ▼
+Broker: market entry
+   │
+   ▼
+OnExecutionUpdate
+   │  fills accumulate; on the
+   │  full fill, per leg: limit
+   │  target + stop-market with
+   │  its own OCO id
+   ▼
+OnOrderUpdate
+      legs go Working
 ```
 
 The gates, in order, inside `HandleSignal`:
@@ -109,22 +161,29 @@ Exit orders are submitted only after the entry has completely filled. Unless the
 dictated both stop and target prices, the stop and the per-leg targets are then re-measured
 from the actual average fill, so the risk per contract is what the trade was sized for.
 
-```mermaid
-stateDiagram-v2
-    [*] --> PendingInitialSubmit: entry fully filled, OCO pair submitted
-    PendingInitialSubmit --> Working: target and stop both accepted
-    Working --> MovePending: breakeven or trail (cancel pair, resubmit with new OCO id)
-    MovePending --> Working: replacement stop accepted
-    Working --> ClosedByTarget: target fully filled
-    MovePending --> ClosedByTarget: target fully filled
-    Working --> ClosedByStop: stop fully filled
-    MovePending --> ClosedByStop: stop fully filled
-    PendingInitialSubmit --> Error: order rejected
-    Working --> Error: order rejected
-    MovePending --> Error: order rejected
-    ClosedByTarget --> [*]
-    ClosedByStop --> [*]
-    Error --> [*]
+```
+entry fully filled,
+OCO pair submitted
+        │
+        ▼
+PendingInitialSubmit
+        │  target and stop
+        │  both accepted
+        ▼
+     Working ◄──────────────┐
+        │  breakeven or     │  replacement
+        │  trail: cancel    │  stop
+        │  pair, resubmit   │  accepted
+        │  with new OCO id  │
+        ▼                   │
+   MovePending ─────────────┘
+
+From Working or MovePending:
+  target fully filled ─► ClosedByTarget
+  stop fully filled   ─► ClosedByStop
+
+From any of the three open states:
+  order rejected      ─► Error
 ```
 
 Restart recovery can also set a leg to `Error`; see below. Which callback drives what:
