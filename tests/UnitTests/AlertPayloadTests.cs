@@ -122,6 +122,19 @@ namespace WebhookBridge.Tests
         }
 
         [Theory]
+        [InlineData("s3cret", "s3cret", true)]
+        [InlineData("s3creT", "s3cret", false)]   // same length, last character differs
+        [InlineData("s3cr",   "s3cret", false)]   // a prefix of the secret
+        [InlineData("s3cret!", "s3cret", false)]  // the secret plus extra characters
+        [InlineData("",       "s3cret", false)]
+        [InlineData(null,     "s3cret", false)]   // payload sent no secret
+        [InlineData("s3cret", null,     false)]
+        public void Secret_comparison_matches_only_the_exact_secret(string supplied, string expected, bool matches)
+        {
+            Assert.Equal(matches, BridgeAlertPayload.SecretMatches(supplied, expected));
+        }
+
+        [Theory]
         [InlineData(null)]
         [InlineData("")]
         [InlineData("not json at all")]

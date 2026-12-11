@@ -1,0 +1,34 @@
+# Runs the bridge's checks on every update of this repository.
+#   unit-tests     the platform-independent logic (sizing, prices, parsing, config)
+#   compile-check  every source file compiled against stubs of the NinjaTrader API
+#                  (Windows only, because the confirmation dialog uses WPF)
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet test tests/UnitTests --nologo
+
+  compile-check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet build tests/CompileCheck --nologo

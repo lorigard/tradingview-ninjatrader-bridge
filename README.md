@@ -1,5 +1,7 @@
 # TradingView to NinjaTrader 8 Webhook Bridge
 
+[![Tests](https://github.com/lorigard/tradingview-ninjatrader-bridge/actions/workflows/tests.yml/badge.svg)](https://github.com/lorigard/tradingview-ninjatrader-bridge/actions/workflows/tests.yml)
+
 A NinjaScript strategy that turns TradingView alerts into bracketed futures orders in NinjaTrader 8:
 a market entry, up to three scale-out legs each protected by its own stop and target, an optional
 stop move to breakeven and then a trail as targets fill, account-level risk limits, and recovery of an
@@ -58,7 +60,7 @@ OnExecutionUpdate / OnOrderUpdate one OCO stop+target pair per leg, submitted af
 | [WebhookBridge.Guards.cs](src/NinjaTrader/Strategies/WebhookBridge.Guards.cs) | Drawdown, daily-loss and profit-lock checks |
 | [BridgeRouter.cs](src/NinjaTrader/AddOns/BridgeRouter.cs) | One listener for many strategy instances, with a cross-instance entry gate |
 | [BridgeTradeMath.cs](src/NinjaTrader/AddOns/BridgeTradeMath.cs) | Sizing and price arithmetic as pure, unit-tested functions |
-| [tests/UnitTests](tests/UnitTests) | 73 tests over the maths, config parser, payload parser and instrument table |
+| [tests/UnitTests](tests/UnitTests) | 80 tests over the maths, config parser, payload parser and instrument table |
 | [tests/CompileCheck](tests/CompileCheck) | Type-checking NinjaScript outside NinjaTrader, against API stubs |
 | [docs/design](docs/design/README.md) | How the order-execution design changed, and why |
 
@@ -119,7 +121,8 @@ docs/design/                  design history and platform findings
 
 ## Running the tests
 
-Requires the .NET 9 SDK. Nothing else: the tests do not need NinjaTrader.
+Requires the .NET 9 SDK. Nothing else: the tests do not need NinjaTrader. Both commands also run
+in GitHub Actions on every update (see the badge above).
 
 ```
 dotnet test tests/UnitTests

@@ -125,6 +125,20 @@ namespace NinjaTrader.NinjaScript.AddOns
             return Regex.Replace(json, "(\"(?:secret|custom2)\"\\s*:\\s*\")[^\"]*(\")", "$1***$2");
         }
 
+        /// <summary>
+        /// Compares a supplied secret with the configured one in constant time: every character of
+        /// the expected secret is examined whatever the input, so response timing reveals nothing
+        /// about how much of a guess was right. A null on either side never matches.
+        /// </summary>
+        public static bool SecretMatches(string supplied, string expected)
+        {
+            if (supplied == null || expected == null) return false;
+            int diff = supplied.Length ^ expected.Length;
+            for (int i = 0; i < expected.Length; i++)
+                diff |= expected[i] ^ (i < supplied.Length ? supplied[i] : 0);
+            return diff == 0;
+        }
+
         /// <summary>Returns the quoted string value of <paramref name="key"/>, or null when the key is
         /// absent, empty or not a string.</summary>
         private static string GetString(string json, string key)

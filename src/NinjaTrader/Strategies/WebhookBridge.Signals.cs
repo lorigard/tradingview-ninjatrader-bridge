@@ -81,8 +81,8 @@ namespace NinjaTrader.NinjaScript.Strategies
                 Log(string.Format("[WebhookBridge] Received: {0}", BridgeAlertPayload.MaskSecrets(body)));
 
                 // An empty WebhookSecret disables this check. Set one in the config file for any
-                // deployment reachable from outside.
-                if (!string.IsNullOrEmpty(WebhookSecret) && payload.Secret != WebhookSecret)
+                // deployment reachable from outside. Compared in constant time.
+                if (!string.IsNullOrEmpty(WebhookSecret) && !BridgeAlertPayload.SecretMatches(payload.Secret, WebhookSecret))
                 {
                     Log("[WebhookBridge] REJECTED — invalid webhook secret");
                     return;
